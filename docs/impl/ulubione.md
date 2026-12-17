@@ -8,9 +8,9 @@ Legenda: ⬜ do zrobienia · 🔄 w toku · ✅ zrobione · ❓ czeka na decyzj�
 
 ## Następny krok
 
-Cykl 2 (warstwa bazy), GREEN: kod gotowy, **niesprawdzony i niezacommitowany**. Uruchomić `npm run typecheck`, `npm run lint`, `npm run test:e2e`, potem commit WIP.
+Cykl 2 zakończony (f476a46). Czekam na wybór: AC-KAT08, KAT09, KAT11, KON14 / refaktor / koniec.
 
-RED cyklu 2: KON09-1 i -2 padały na `no such table: Favorite`, 20 testów przechodziło. `prisma generate` i `db push` (`workshop.db`) wykonane.
+RED cyklu 2: KON09-1 i -2 padały na `no such table: Favorite`, 20 testów przechodziło. GREEN: 22/22, `typecheck` i `lint` czyste. Poprawione przygotowanie KON09-2 (zostawał wpis z KON09-1).
 
 ## Proces
 
@@ -43,9 +43,9 @@ Osobnej zgody wymagają: `prisma db push` na bazie deweloperskiej i dodanie runn
 | ✅ | AC-KON12-1, AC-KON13-1 | |
 | ⏭️ | AC-KON12-2 | do cyklu z warstwą bazy (zmiana ceny w trakcie testu) |
 
-### Poza cyklem
+### Poza cyklami
 
-AC-KAT08-1…3, AC-KAT09-1, AC-KAT10-1, AC-KAT11-1, AC-KON09-1…2, AC-KON10-1…2, AC-KON14-1…2.
+AC-KAT08-1…3, AC-KAT09-1, AC-KAT11-1, AC-KON14-1…2.
 
 ## Zarys testów (cykl 1)
 
@@ -87,9 +87,9 @@ Bez nowego endpointu, zapis zostaje w server action. Zgoda na `prisma generate` 
 
 | Status | Faza | Wynik |
 |---|---|---|
-| ❓ | RED | zarys niżej |
-| ⬜ | GREEN | model `Favorite`, serwis na Prisma |
-| ⬜ | Commit WIP | |
+| ✅ | RED | 2 czerwone, 4 strażników |
+| ✅ | GREEN | model `Favorite`, serwis na Prisma |
+| ✅ | Commit WIP | f476a46 |
 
 | Test | Kroki → asercja | Oczekiwany wynik w RED |
 |---|---|---|
@@ -108,8 +108,8 @@ Wsparcie: `e2e/db.ts` pisze i czyta tylko `.workshop/integration.db` (przygotowa
 |---|---|
 | Strona | serce na karcie i stronie produktu, lista `/account/favorites` (na `ProductCard`) |
 | Server action | `setFavorite` w `lib/actions/favorites.ts` |
-| Serwis | fake w pamięci serwera za `FavoritesStore` (`lib/favorites.ts`), znika po restarcie |
-| Baza | ⬜ model `Favorite` |
+| Serwis | `FavoritesStore` na Prisma (`lib/favorites.ts`) |
+| Baza | model `Favorite` (`prisma/schema.prisma`) |
 
 ## Znane braki
 
