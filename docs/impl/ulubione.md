@@ -8,7 +8,7 @@ Legenda: ⬜ do zrobienia · 🔄 w toku · ✅ zrobione · ❓ czeka na decyzj�
 
 ## Następny krok
 
-Cykl 2 zakończony (f476a46). Czekam na wybór: AC-KAT08, KAT09, KAT11, KON14 / refaktor / koniec.
+Cykl 2 zakończony (f476a46), review zrobione. Teraz poprawki z review: TECH-2, TECH-3, TECH-5 (przed AC-KAT09-1). Potem wybór: AC-KAT08, KAT09, KAT11, KON14 / refaktor / koniec.
 
 RED cyklu 2: KON09-1 i -2 padały na `no such table: Favorite`, 20 testów przechodziło. GREEN: 22/22, `typecheck` i `lint` czyste. Poprawione przygotowanie KON09-2 (zostawał wpis z KON09-1).
 
@@ -111,12 +111,28 @@ Wsparcie: `e2e/db.ts` pisze i czyta tylko `.workshop/integration.db` (przygotowa
 | Serwis | `FavoritesStore` na Prisma (`lib/favorites.ts`) |
 | Baza | model `Favorite` (`prisma/schema.prisma`) |
 
+## Review 2026-12-17
+
+Decyzje podjęte 2026-12-17, poprawki jeszcze niewdrożone. Przebieg `ulubione-2`, cykle 1 i 2, kod z 4a99d9f, 17 AC: wszystkie spełnione i mają test, który to sprawdza. Bezpieczeństwo: bez uwag. Wszystkie uwagi sprawdzone w kodzie.
+
+| Status | ID | Waga | Miejsce | Uwaga | Decyzja |
+|---|---|---|---|---|---|
+| ⬜ | SPEC-1, TECH-1 | ważna | `app/(shop)/mockup/favorites/page.tsx:14` | makiety są publicznie dostępne w sklepie | popraw: usunąć `app/(shop)/mockup/` przed scaleniem |
+| ⬜ | TECH-2 | ważna | `e2e/fixtures.ts:45` | `cleanFavorites` czyści 2 produkty, a testy liczą całą listę | popraw przed AC-KAT09-1, które doda trzeci produkt: czyścić w bazie przez `testDb` |
+| ⬜ | TECH-3 | ważna | `e2e/db.ts:7` | `testDb` pisze do `integration.db`, także gdy serwer testów używa innej bazy | popraw: ostrzeżenie w `e2e/README.md` |
+| ⬜ | TECH-5 | drobna | `lib/actions/favorites.ts:21` | `refresh()` i `revalidatePath()` wyglądają na powtórzenie | popraw: komentarz, po co są oba |
+| ⏭️ | TECH-4 | drobna | `lib/favorites.ts:41` | dwa zapytania i ręczne sortowanie zamiast jednego z `include` | odłóż: refaktor przy zamknięciu |
+| ⏭️ | TECH-6 | drobna | `e2e/pages/product-page.ts:19` | serce szukane na całej stronie | odłóż: do czasu drugiego serca na stronie produktu |
+
+Niesprawdzone: stan serca po powrocie przyciskiem „wstecz”.
+
 ## Znane braki
 
 - Gość klikający serce: nic się nie dzieje (KAT-08).
 - Błąd zapisu nie jest obsłużony (KAT-11).
 - KON-14 („Dodaj do koszyka” z listy) działa przez `ProductCard`, bez testów.
-- Przed scaleniem usunąć `app/(shop)/mockup/`.
+- Przed scaleniem usunąć `app/(shop)/mockup/` (SPEC-1, TECH-1).
+- Odłożone z review: jedno zapytanie w `getFavoriteProducts` (TECH-4, refaktor przy zamknięciu), zawężenie locatora serca na stronie produktu (TECH-6).
 
 ## Do rozstrzygnięcia
 
@@ -128,3 +144,4 @@ Wsparcie: `e2e/db.ts` pisze i czyta tylko `.workshop/integration.db` (przygotowa
 - 2026-12-17: makieta `/mockup/favorites` i `/mockup/favorites/product` gotowa; `typecheck` i `lint` bez błędów, obejrzana w przeglądarce. Czeka na akceptację.
 - 2026-12-17: RED i GREEN dla cyklu 1; lista czyta z serwisu, usunięta makieta `/account/favorites/empty`.
 - 2026-12-17: wybrana warstwa bazy, przygotowany zarys RED dla cyklu 2.
+- 2026-12-17: review cykli 1 i 2 (`/review-feature`), 7 uwag: 5 do poprawy, 2 odłożone.
