@@ -1,6 +1,13 @@
 # Plan budowy skilla `/implementation`
 
-**Stan:** plan z 2026-12-17, nic jeszcze nie zbudowane.
+**Stan (2026-12-17):** zbudowane na gałęzi `chore/implementation-skill`, kroki 1, 3 i 4. Tryby `check.mjs` sprawdzone na próbnych wejściach.
+
+Do zrobienia:
+
+- sprawdzenie hooków w żywej sesji i wznowienia z `docs/impl/ulubione.md`,
+- próba na pozostałych AC (krok 5).
+
+Dodane ponad plan: `e2e` odmawia przebiegu przy zajętym porcie 3100, `approve-tests` ma regułę `ask`, `debug.log` w `.gitignore`.
 
 ## Cel
 
@@ -14,7 +21,7 @@ Powtarzalny sposób wdrażania zmiany ze specyfikacji (`docs/spec/zmiany/<zmiana
 | Testy przed commitem | tylko testy w zakresie bieżącego cyklu; pełne na zamknięciu |
 | Tryb `auto` | zatrzymuje się tylko przy problemach |
 | Kontrola plików | przez git |
-| Prettier | proponowany, czeka na zgodę na instalację |
+| Prettier | tylko w skillu (`check.mjs format`), na niezacommitowanym kodzie; bez hooków i bez commita formatującego całość |
 
 ## Wywołanie i tryby
 
@@ -46,7 +53,7 @@ Powtarzalny sposób wdrażania zmiany ze specyfikacji (`docs/spec/zmiany/<zmiana
 |---|---|---|
 | `SKILL.md` | tryby, pętla, bramki, kiedy się zatrzymać | wymaga oceny |
 | Checklisty | `start`, `red`, `green`, `commit`, `zamkniecie` | krótkie punkty do odhaczenia |
-| Hooki | format, lint, typecheck, bramka przed commitem | ma działać zawsze, bez pamięci modelu |
+| Hooki | lint, typecheck, bramka przed commitem | ma działać zawsze, bez pamięci modelu |
 | Uprawnienia | zgody na `prisma`, commit, push; blokada sekretów | są już w `.claude/settings.json` |
 
 ## Checklisty: punkty z implementacji „ulubione”
@@ -64,14 +71,14 @@ Powtarzalny sposób wdrażania zmiany ze specyfikacji (`docs/spec/zmiany/<zmiana
 | Kiedy | Zakres | Co robi | Blokuje |
 |---|---|---|---|
 | po edycji (`PostToolUse`, `Edit\|Write`) | pojedynczy plik `.ts`/`.tsx` z kodu | ESLint | zwraca błędy |
-| koniec tury (`Stop`) | pliki kodu zmienione od ostatniego udanego sprawdzenia | Prettier → ESLint → typecheck | tak |
-| przed commitem (`PreToolUse`, `Bash\|PowerShell`) | pliki w commicie | reguły plików, `prettier --check`, znacznik zielonych testów | tak albo pytanie |
+| koniec tury (`Stop`) | pliki kodu zmienione od ostatniego udanego sprawdzenia | ESLint → typecheck | tak |
+| przed commitem (`PreToolUse`, `Bash\|PowerShell`) | pliki w commicie | reguły plików, znacznik zielonych testów | tak albo pytanie |
 | po edycji `schema.prisma` | ten plik | przypomina o `generate` i `db push` | nie |
 
 - **Pliki kodu:** `app/`, `components/`, `lib/`, `hooks/`, `store/`, `types/`, `e2e/`, `prisma/`, `proxy.ts` i pliki konfiguracji. Poza zakresem: `docs/`, `.claude/`, `*.md`.
 - **E2E nie działa w hooku:** buduje aplikację, a w fazie RED testy celowo padają. Uruchamia je skill, który po sukcesie zapisuje znacznik stanu kodu (np. `node_modules/.cache/`). Hook przed commitem tylko go porównuje.
 - **Zakres testów:** AC bieżącego cyklu z pliku śledzenia. Regresje w innych miejscach wyjdą dopiero na zamknięciu.
-- **Skrypt:** jeden `.claude/hooks/check.mjs` z trybami `file`, `stop`, `commit`, `e2e`, wspólny dla hooków i skilla. Wywoływany przez `node`, narzędzia też przez `node`, bo na Windows `npx.cmd` nie uruchomi się bez powłoki.
+- **Skrypt:** jeden `.claude/hooks/check.mjs` z trybami `file`, `stop`, `commit`, `format`, `e2e`, `approve-tests`, wspólny dla hooków i skilla. Wywoływany przez `node`, narzędzia też przez `node`, bo na Windows `npx.cmd` nie uruchomi się bez powłoki.
 - **Pętla w `Stop`:** gdy `stop_hook_active` jest `true`, skrypt kończy z kodem 0.
 
 ```json
@@ -111,12 +118,11 @@ Zgód nie zapisywać w pliku śledzenia: agent sam go edytuje.
 
 ## Prettier
 
-Nie ma go dziś w projekcie.
+Konfiguracja w `.prettierrc`: `semi: false`, `singleQuote: true`, `printWidth: 120`, `endOfLine: "auto"`. `components/ui/` w `.prettierignore`.
 
-1. `npm install -D prettier` i `.prettierrc`: `semi: false`, `singleQuote: true`, `printWidth: 120`, `endOfLine: "auto"`.
-2. Osobny commit formatujący cały kod, zanim włączymy hooki. `components/ui/` do `.prettierignore`.
-3. `prettier --write` na plikach z `git status`: w hooku `Stop` i przed e2e. Nie po każdej edycji, bo przepisany plik psuje kolejną poprawkę.
-4. Przed commitem tylko `prettier --check`.
+- Uruchamia go tylko skill: `check.mjs format` w fazie GREEN, przed e2e.
+- Zakres: niezacommitowane pliki kodu. Przed wywołaniem sprawdzić, czy nie ma wśród nich cudzych zmian.
+- Przepisuje całe pliki, więc pierwszy commit dotykający pliku zawiera też zmiany stylu.
 
 ## Pliki do utworzenia
 
@@ -139,7 +145,7 @@ Do `.gitignore`: `.claude/debug.log`.
 | Krok | Co | Gotowe, gdy |
 |---|---|---|
 | 1 | gałąź `chore/implementation-skill` od `main` | |
-| 2 | Prettier i commit formatujący | `typecheck`, `lint`, e2e przechodzą |
+| 2 | Prettier (konfiguracja) | `typecheck`, `lint`, e2e przechodzą |
 | 3 | `check.mjs`, `rules.json`, hooki | każdy tryb zachowuje się poprawnie na próbnym wejściu |
 | 4 | `SKILL.md`, checklisty, szablony | skill wznawia pracę z `docs/impl/ulubione.md` |
 | 5 | próba na pozostałych AC (KAT-08, KAT-09, KAT-11, KON-14) | cykl przechodzi od wyboru AC do commita |

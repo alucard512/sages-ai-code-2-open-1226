@@ -1,0 +1,41 @@
+{
+  "codePaths": [
+    "app/",
+    "components/",
+    "lib/",
+    "hooks/",
+    "store/",
+    "types/",
+    "e2e/",
+    "prisma/",
+    "scripts/",
+    "proxy.ts",
+    "next.config.ts",
+    "playwright.config.ts",
+    "prisma.config.ts",
+    "eslint.config.mjs",
+    "postcss.config.mjs",
+    "tsconfig.json",
+    "package.json",
+    "package-lock.json"
+  ],
+  "lintExtensions": [".ts", ".tsx", ".js", ".mjs"],
+  "formatExtensions": [".ts", ".tsx", ".js", ".mjs", ".css"],
+  "schema": "prisma/schema.prisma",
+  "forbidden": [
+    { "path": "docs/ai-sessions/", "hideNames": true },
+    { "path": ".claude/debug.log" },
+    { "path": "debug.log" }
+  ],
+  "protected": [
+    "prisma/schema.prisma",
+    "components/ui/",
+    "package.json",
+    ".claude/",
+    "CLAUDE.md",
+    "lib/session.ts",
+    "lib/session-token.ts",
+    "proxy.ts"
+  ],
+  "stampExempt": ["app/(shop)/mockup/"]
+}
