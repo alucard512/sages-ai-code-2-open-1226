@@ -25,6 +25,11 @@ export class LoginPage {
     await this.page.waitForURL('/')
   }
 
+  async logOut() {
+    await this.page.getByRole('button', { name: 'Wyloguj' }).click()
+    await this.page.waitForURL('/login')
+  }
+
   // For a login page reached by a redirect; the target address is up to the caller
   async submitCredentials(account: { email: string; password: string }) {
     await expect(this.submit).toBeEnabled()

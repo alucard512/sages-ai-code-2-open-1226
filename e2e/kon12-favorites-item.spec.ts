@@ -15,3 +15,11 @@ test('AC-KON12-1: a list item shows the product and links to it', async ({ page,
   await favoritesPage.nameLink(EXPRESS.name).click()
   await expect(page).toHaveURL(EXPRESS.path)
 })
+
+test('AC-KON12-2: the list shows the current price', async ({ productPage, favoritesPage, changePrice }) => {
+  await productPage.saveAsFavorite(EXPRESS.path)
+  changePrice(EXPRESS.id, 17999)
+  await favoritesPage.open()
+
+  await expect(favoritesPage.item(EXPRESS.name)).toContainText('179,99 zł')
+})

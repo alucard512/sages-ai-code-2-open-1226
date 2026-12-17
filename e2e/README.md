@@ -30,6 +30,7 @@ Na działającym serwerze testy klienta **usuwają koszyk konta `test@shopeasy.p
 | [fixtures.ts](fixtures.ts) | `test` z page objectami i opcją `role`: klient zaczyna zalogowany, z pustym koszykiem; `cleanFavorites` czyści ulubione produktów testowych |
 | [pages/](pages/) | page objecty: logowanie, koszyk, produkt, lista produktów, strona główna, ulubione; harness serca |
 | [helpers.ts](helpers.ts) | dane z seeda i dodawanie do koszyka |
+| [db.ts](db.ts) | przygotowanie i sprawdzenie danych wprost w bazie testowej |
 | [start-server.mjs](start-server.mjs) | przygotowanie bazy testowej i serwera |
 
 ## Pisanie testów

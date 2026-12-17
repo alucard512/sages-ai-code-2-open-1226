@@ -8,7 +8,9 @@ Legenda: ⬜ do zrobienia · 🔄 w toku · ✅ zrobione · ❓ czeka na decyzj�
 
 ## Następny krok
 
-Cykl 1 zakończony. Czekam na wybór: kolejne AC / warstwa bazy / refaktor.
+Cykl 2 (warstwa bazy), GREEN: kod gotowy, **niesprawdzony i niezacommitowany**. Uruchomić `npm run typecheck`, `npm run lint`, `npm run test:e2e`, potem commit WIP.
+
+RED cyklu 2: KON09-1 i -2 padały na `no such table: Favorite`, 20 testów przechodziło. `prisma generate` i `db push` (`workshop.db`) wykonane.
 
 ## Proces
 
@@ -79,6 +81,27 @@ Klient: `test@shopeasy.pl`. X = Ekspres BrewMaster 500, Y = Powerbank UltraCharg
 | 2026-12-17 | Gałąź od `main`. |
 | 2026-12-17 | Cykl 1: dodawanie i usuwanie, stan przycisku, lista i dostęp, pozycja i usuwanie. |
 
+## Cykl 2: warstwa bazy
+
+Bez nowego endpointu, zapis zostaje w server action. Zgoda na `prisma generate` i `db push` na `workshop.db` w fazie GREEN.
+
+| Status | Faza | Wynik |
+|---|---|---|
+| ❓ | RED | zarys niżej |
+| ⬜ | GREEN | model `Favorite`, serwis na Prisma |
+| ⬜ | Commit WIP | |
+
+| Test | Kroki → asercja | Oczekiwany wynik w RED |
+|---|---|---|
+| AC-KON09-1 | serce przy X → wpis w bazie; wylogowanie i logowanie → X na liście | ✗ nie ma wpisu w bazie |
+| AC-KON09-2 | wpis dodany w bazie (jak z innego urządzenia), druga przeglądarka → X na liście | ✗ fake nie czyta bazy |
+| AC-KON10-1 | klient A ma X, klient B otwiera „Ulubione” → pusto | ✓ strażnik przy zamianie |
+| AC-KON10-2 | A i B mają X, B usuwa → u A nadal jest | ✓ strażnik |
+| AC-KAT10-1 | X w dwóch kartach, serce w obu → na liście raz | ✓ strażnik |
+| AC-KON12-2 | zmiana ceny w bazie → lista pokazuje nową cenę (potem cena wraca) | ✓ lista już czyta cenę z bazy |
+
+Wsparcie: `e2e/db.ts` pisze i czyta tylko `.workshop/integration.db` (przygotowanie i sprawdzenie wpisu); klient B to nowe konto na każdy test.
+
 ## Stan warstw
 
 | Warstwa | Stan |
@@ -104,3 +127,4 @@ Klient: `test@shopeasy.pl`. X = Ekspres BrewMaster 500, Y = Powerbank UltraCharg
 - 2026-12-17: utworzono gałąź i plik.
 - 2026-12-17: makieta `/mockup/favorites` i `/mockup/favorites/product` gotowa; `typecheck` i `lint` bez błędów, obejrzana w przeglądarce. Czeka na akceptację.
 - 2026-12-17: RED i GREEN dla cyklu 1; lista czyta z serwisu, usunięta makieta `/account/favorites/empty`.
+- 2026-12-17: wybrana warstwa bazy, przygotowany zarys RED dla cyklu 2.

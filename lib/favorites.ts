@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client'
 import { db } from '@/lib/db'
 import { getSessionUser } from '@/lib/session'
 
@@ -8,18 +9,26 @@ export interface FavoritesStore {
   set(userId: string, productId: string, favorite: boolean): Promise<void>
 }
 
-// TODO: in-memory fake, lost on restart; replace with a Prisma model in the database cycle
-const globalForFavorites = global as typeof globalThis & { _favorites?: Map<string, string[]> }
-const data = (globalForFavorites._favorites ??= new Map<string, string[]>())
-
 export const favoritesStore: FavoritesStore = {
   async listProductIds(userId) {
-    return data.get(userId) ?? []
+    const rows = await db.favorite.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+      select: { productId: true },
+    })
+    return rows.map((row) => row.productId)
   },
   async set(userId, productId, favorite) {
-    const current = data.get(userId) ?? []
-    if (favorite === current.includes(productId)) return
-    data.set(userId, favorite ? [productId, ...current] : current.filter((id) => id !== productId))
+    if (!favorite) {
+      await db.favorite.deleteMany({ where: { userId, productId } })
+      return
+    }
+    try {
+      await db.favorite.create({ data: { userId, productId } })
+    } catch (error) {
+      // P2002: the pair is already stored, which is the requested state
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) throw error
+    }
   },
 }
 

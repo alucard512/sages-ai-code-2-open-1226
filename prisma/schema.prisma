@@ -45,6 +45,7 @@ model User {
   orders              Order[]
   addresses           Address[]
   cartItems           CartItem[]
+  favorites           Favorite[]
   loyaltyAccount      LoyaltyAccount?
   resetTokens         PasswordResetToken[]
 }
@@ -78,6 +79,7 @@ model Product {
   variants    ProductVariant[]
   orderItems  OrderItem[]
   cartItems   CartItem[]
+  favorites   Favorite[]
 }
 
 model ProductVariant {
@@ -96,6 +98,17 @@ model CartItem {
   productId String
   product   Product  @relation(fields: [productId], references: [id])
   quantity  Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
   @@unique([userId, productId])
