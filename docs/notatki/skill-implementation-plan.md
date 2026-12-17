@@ -124,6 +124,21 @@ Konfiguracja w `.prettierrc`: `semi: false`, `singleQuote: true`, `printWidth: 1
 - Zakres: niezacommitowane pliki kodu. Przed wywołaniem sprawdzić, czy nie ma wśród nich cudzych zmian.
 - Przepisuje całe pliki, więc pierwszy commit dotykający pliku zawiera też zmiany stylu.
 
+## Zgodność z workflow agentów
+
+Całość: [docs/workflow.md](../workflow.md). `/implementation` prowadzi feature w głównej sesji, agenci pracują w świeżym kontekście.
+
+| Temat | Ustalenie | Stan |
+|---|---|---|
+| Review na zamknięciu | `/review-feature` zamiast `/code-review` | ✅ |
+| Wspólne sprawdzenia | `check.mjs` ma tryby `full` i `hash`, używa ich `scripts/workflow.mjs` | ✅ |
+| Kto pisze kod | po bramce „zarys testów” agent `implementer` robi RED i GREEN jednego cyklu. Skill zostaje w głównej sesji, bo subagent nie może zadać pytania | ⬜ |
+| Checklisty dla agenta | czyta `red.md` i `green.md` jako pliki: skilla z `disable-model-invocation` nie da się wczytać do agenta | ⬜ |
+| Hook na koniec pracy agenta | `check.mjs stop` także w `SubagentStop` z matcherem `implementer` | ⬜ |
+| Zarys cyklu | agent `planista`, tylko odczyt | ⬜ |
+| Stan cyklu | faza i zakres AC w `.workflow/`, `docs/impl/` zostaje dziennikiem dla ludzi | ⬜ |
+| Bramki w `auto` | wybór AC i zarys razem na starcie; decyzje po review zawsze podejmuje człowiek | ⬜ |
+
 ## Pliki do utworzenia
 
 ```

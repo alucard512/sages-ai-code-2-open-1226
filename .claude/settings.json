@@ -16,6 +16,8 @@
       "PowerShell(npx playwright test *)",
       "PowerShell(npm run setup -- --status)",
       "PowerShell(npm run setup -- --help)",
+      "Bash(node scripts/workflow.mjs *)",
+      "PowerShell(node scripts/workflow.mjs *)",
       "mcp__context7"
     ],
     "ask": [
@@ -57,7 +59,9 @@
       "Edit(/prisma/schema.prisma)",
       "mcp__playwright__browser_run_code_unsafe",
       "Bash(node .claude/hooks/check.mjs approve-tests *)",
-      "PowerShell(node .claude/hooks/check.mjs approve-tests *)"
+      "PowerShell(node .claude/hooks/check.mjs approve-tests *)",
+      "Bash(node scripts/workflow.mjs review decide *)",
+      "PowerShell(node scripts/workflow.mjs review decide *)"
     ],
     "deny": [
       "Read(/docs/ai-sessions/**)",
@@ -102,6 +106,19 @@
             "command": "node",
             "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/check.mjs", "stop"],
             "timeout": 300
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "review-spec|review-tech|review-security",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PROJECT_DIR}/scripts/workflow.mjs", "review", "report"],
+            "timeout": 30
           }
         ]
       }

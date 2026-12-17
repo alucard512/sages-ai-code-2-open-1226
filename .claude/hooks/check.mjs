@@ -6,6 +6,8 @@
 //   node .claude/hooks/check.mjs format          run Prettier on uncommitted code files (called by the skill only)
 //   node .claude/hooks/check.mjs e2e [pw args]   run Playwright and remember the tested code state
 //   node .claude/hooks/check.mjs approve-tests <spec...>  remember specs approved in the RED phase
+//   node .claude/hooks/check.mjs hash            print the hash of all code files (used by scripts/workflow.mjs)
+//   node .claude/hooks/check.mjs full <dir>      lint, typecheck and e2e; writes checks.json and logs to <dir>
 //
 // These checks catch mistakes; they are not a security boundary.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -13,6 +15,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { connect } from "node:net";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const root = path.resolve(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
 const rules = JSON.parse(readFileSync(new URL("./rules.json", import.meta.url), "utf8"));
@@ -93,7 +96,7 @@ function run(tool, args, { inherit = false } = {}) {
   });
   if (result.error) throw result.error;
   const output = `${result.stdout ?? ""}${result.stderr ?? ""}`.trim();
-  return { ok: result.status === 0, output: output.slice(0, maxOutput) };
+  return { ok: result.status === 0, output: output.slice(0, maxOutput), log: output };
 }
 
 const readInput = () => JSON.parse(readFileSync(0, "utf8"));
@@ -289,6 +292,40 @@ async function runE2e(args) {
   console.log("Zapisano znacznik zielonych testów dla obecnego stanu kodu.");
 }
 
+// Reports facts for the review: a failed check is a result here, not an error
+async function runFull([target]) {
+  if (!target) throw new Error("Podaj katalog na wyniki.");
+  const directory = path.resolve(root, target);
+  mkdirSync(directory, { recursive: true });
+
+  const checks = {};
+  const record = (name, status, log) => {
+    writeFileSync(path.join(directory, `${name}.log`), `${log}\n`);
+    checks[name] = { status, summary: log.split("\n").slice(-12).join("\n") };
+    console.log(`${name}: ${status}`);
+  };
+
+  const lint = run("eslint", []);
+  record("lint", lint.ok ? "passed" : "failed", lint.log);
+  const types = run("tsc", ["--noEmit", "--pretty", "false"]);
+  record("typecheck", types.ok ? "passed" : "failed", types.log);
+
+  const port = Number(process.env.PORT || 3100);
+  if (await isPortBusy(port)) {
+    record("e2e", "skipped", `Port ${port} jest zajęty: testy mogłyby pójść na cudzej bazie lub starym buildzie.`);
+  } else {
+    // The e2e mode owns the green-tests stamp, so it runs as a whole
+    const e2e = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "e2e"], {
+      cwd: root,
+      encoding: "utf8",
+      maxBuffer: 32 * 1024 * 1024,
+    });
+    if (e2e.error) throw e2e.error;
+    record("e2e", e2e.status === 0 ? "passed" : "failed", `${e2e.stdout}${e2e.stderr}`.trim());
+  }
+  writeFileSync(path.join(directory, "checks.json"), JSON.stringify({ hash: treeHash(), checks }, null, 2));
+}
+
 function approveTests(args) {
   const files = args.map(toRelative);
   const invalid = files.filter((file) => !file.startsWith("e2e/") || !file.endsWith(".spec.ts") || !exists(file));
@@ -309,6 +346,8 @@ const modes = {
   format: formatChanged,
   e2e: runE2e,
   "approve-tests": approveTests,
+  hash: () => console.log(treeHash()),
+  full: runFull,
 };
 const [mode, ...args] = process.argv.slice(2);
 
