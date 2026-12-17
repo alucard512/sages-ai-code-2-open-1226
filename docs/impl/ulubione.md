@@ -8,7 +8,7 @@ Legenda: ⬜ do zrobienia · 🔄 w toku · ✅ zrobione · ❓ czeka na decyzj�
 
 ## Następny krok
 
-Cykl 1: akceptacja makiety serca.
+Cykl 1 zakończony. Czekam na wybór: kolejne AC / warstwa bazy / refaktor.
 
 ## Proces
 
@@ -25,25 +25,51 @@ Osobnej zgody wymagają: `prisma db push` na bazie deweloperskiej i dodanie runn
 
 | Status | Faza | Wynik |
 |---|---|---|
-| 🔄 | Makieta | serce na karcie i stronie produktu (lista już jest) |
-| ⬜ | RED | |
-| ⬜ | GREEN | |
-| ⬜ | Commit WIP | |
+| ✅ | Makieta | `/mockup/favorites`, `/mockup/favorites/product`; zaakceptowana (db17f8e) |
+| ✅ | RED | 10 testów nie przechodziło na swojej asercji, AC-KON07-3 przeszło od razu |
+| ✅ | GREEN | 16/16 testów (w tym 2 oczekiwane porażki BUG-10), `typecheck` i `lint` czyste |
+| ✅ | Commit WIP | |
 
 ### AC w cyklu
 
 | Status | AC | Uwaga |
 |---|---|---|
-| ⬜ | AC-KAT06-1, -2, -3, -4 | sprawdzają też obecność na liście |
-| ⬜ | AC-KAT07-1, -2 | |
-| ⬜ | AC-KON11-1, AC-KON15-1 | |
-| ⬜ | AC-KON07-3 | ochrona `/account` już działa, test może przejść od razu |
-| ⬜ | AC-KON12-1, AC-KON13-1 | |
-| ⬜ | AC-KON12-2 | wymaga zmiany ceny w trakcie testu, sposób do ustalenia w RED |
+| ✅ | AC-KAT06-1, -2, -3, -4 | sprawdzają też obecność na liście |
+| ✅ | AC-KAT07-1, -2 | |
+| ✅ | AC-KON11-1, AC-KON15-1 | |
+| ✅ | AC-KON07-3 | ochrona `/account` już działa, test może przejść od razu |
+| ✅ | AC-KON12-1, AC-KON13-1 | |
+| ⏭️ | AC-KON12-2 | do cyklu z warstwą bazy (zmiana ceny w trakcie testu) |
 
 ### Poza cyklem
 
 AC-KAT08-1…3, AC-KAT09-1, AC-KAT10-1, AC-KAT11-1, AC-KON09-1…2, AC-KON10-1…2, AC-KON14-1…2.
+
+## Zarys testów (cykl 1)
+
+Klient: `test@shopeasy.pl`. X = Ekspres BrewMaster 500, Y = Powerbank UltraCharge 20000 (oba są na stronie głównej).
+
+| Plik | AC | Kroki → asercja | Oczekiwany wynik w RED |
+|---|---|---|---|
+| `kat06-favorite-toggle.spec.ts` | KAT06-1 | lista produktów, serce przy X → etykieta „Usuń z ulubionych”, X na `/account/favorites` | ✗ brak serca |
+| | KAT06-2 | to samo ze strony produktu X | ✗ brak serca |
+| | KAT06-3 | to samo ze strony głównej | ✗ brak serca |
+| | KAT06-4 | X polubiony, klik „Usuń z ulubionych” na liście produktów → „Dodaj do ulubionych”, X nie ma na liście ulubionych | ✗ brak serca |
+| `kat07-favorite-state.spec.ts` | KAT07-1 | X polubiony, ponowne otwarcie listy produktów → „Usuń z ulubionych” | ✗ brak serca |
+| | KAT07-2 | to samo na stronie produktu | ✗ brak serca |
+| `kon07-favorites-access.spec.ts` | KON07-3 | gość otwiera `/account/favorites`, loguje się → nagłówek „Ulubione” | ✓ ochrona już działa |
+| `kon11-favorites-order.spec.ts` | KON11-1 | polubione X, potem Y; wejście z menu konta → Y nad X | ✗ brak serca |
+| `kon12-favorites-item.spec.ts` | KON12-1 | X na liście: zdjęcie, nazwa, cena; klik nazwy → strona produktu | ✗ brak serca |
+| `kon13-favorites-remove.spec.ts` | KON13-1 | „Usuń z ulubionych” na liście → pozycja znika, nie wraca po odświeżeniu | ✗ brak serca |
+| `kon15-favorites-empty.spec.ts` | KON15-1 | nic nie polubione → komunikat i link „Przejdź do sklepu →” | ✗ makieta pokazuje 4 produkty |
+
+**Wsparcie testów**
+- `pages/favorites-page.ts`, `pages/home-page.ts`: nowe page objecty.
+- `pages/favorite-button.ts`: harness serca, dostaje kartę lub stronę jako rodzica.
+- `LoginPage`: logowanie bez czekania na adres `/` (dla KON07-3).
+- Czyszczenie przed testem: fixture klika „Usuń z ulubionych” na stronach X i Y, jeśli serce jest pełne. Na obecnym kodzie nie ma czego klikać, więc testy nie padają na przygotowaniu.
+
+**Odłożone:** AC-KON12-2 (zmiana ceny) do cyklu z warstwą bazy.
 
 ## Decyzje
 
@@ -53,12 +79,28 @@ AC-KAT08-1…3, AC-KAT09-1, AC-KAT10-1, AC-KAT11-1, AC-KON09-1…2, AC-KON10-1�
 | 2026-12-17 | Gałąź od `main`. |
 | 2026-12-17 | Cykl 1: dodawanie i usuwanie, stan przycisku, lista i dostęp, pozycja i usuwanie. |
 
+## Stan warstw
+
+| Warstwa | Stan |
+|---|---|
+| Strona | serce na karcie i stronie produktu, lista `/account/favorites` (na `ProductCard`) |
+| Server action | `setFavorite` w `lib/actions/favorites.ts` |
+| Serwis | fake w pamięci serwera za `FavoritesStore` (`lib/favorites.ts`), znika po restarcie |
+| Baza | ⬜ model `Favorite` |
+
+## Znane braki
+
+- Gość klikający serce: nic się nie dzieje (KAT-08).
+- Błąd zapisu nie jest obsłużony (KAT-11).
+- KON-14 („Dodaj do koszyka” z listy) działa przez `ProductCard`, bez testów.
+- Przed scaleniem usunąć `app/(shop)/mockup/`.
+
 ## Do rozstrzygnięcia
 
-- TODO-10: techniczny projekt listy (link do produktu, usunięcie „Makieta” i trasy `/empty`, wygasła sesja).
-- Zachowanie gościa po kliknięciu serca do czasu cyklu z KAT-08.
+- TODO-10: z projektu listy została wygasła sesja przy akcji na `/account`.
 
 ## Log
 
 - 2026-12-17: utworzono gałąź i plik.
 - 2026-12-17: makieta `/mockup/favorites` i `/mockup/favorites/product` gotowa; `typecheck` i `lint` bez błędów, obejrzana w przeglądarce. Czeka na akceptację.
+- 2026-12-17: RED i GREEN dla cyklu 1; lista czyta z serwisu, usunięta makieta `/account/favorites/empty`.

@@ -21,9 +21,15 @@ export class LoginPage {
 
   async logIn(account: { email: string; password: string }) {
     await this.open()
+    await this.submitCredentials(account)
+    await this.page.waitForURL('/')
+  }
+
+  // For a login page reached by a redirect; the target address is up to the caller
+  async submitCredentials(account: { email: string; password: string }) {
+    await expect(this.submit).toBeEnabled()
     await this.email.fill(account.email)
     await this.password.fill(account.password)
     await this.submit.click()
-    await this.page.waitForURL('/')
   }
 }

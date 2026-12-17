@@ -6,6 +6,10 @@ export type Role = 'guest' | 'client'
 // Product created by prisma/seed.ts
 export const PRODUCT = { path: '/products/tshirt-basictee', name: 'T-shirt bawełniany BasicTee' }
 
+// Products created by prisma/seed.ts, both featured on the home page
+export const EXPRESS = { path: '/products/ekspres-brewmaster-500', name: 'Ekspres do kawy BrewMaster 500', price: '189,99 zł' }
+export const POWERBANK = { path: '/products/powerbank-ultracharge-20000', name: 'Powerbank UltraCharge 20000' }
+
 // Account created by prisma/seed.ts
 export const CLIENT = { email: 'test@shopeasy.pl', password: 'Test1234!' }
 

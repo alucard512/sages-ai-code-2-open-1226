@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { FavoriteButton } from './favorite-button'
 import { addToCart, PRODUCT, type Role } from '../helpers'
 
 export class ProductListPage {
@@ -12,6 +13,10 @@ export class ProductListPage {
 
   async open() {
     await this.page.goto('/products')
+  }
+
+  favorite(productName: string) {
+    return new FavoriteButton(this.page.getByRole('article', { name: productName }))
   }
 
   addButton(productName: string) {

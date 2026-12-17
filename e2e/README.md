@@ -27,8 +27,8 @@ Na działającym serwerze testy klienta **usuwają koszyk konta `test@shopeasy.p
 | Plik | Zawartość |
 |---|---|
 | `*.spec.ts` | testy, jeden plik na regułę |
-| [fixtures.ts](fixtures.ts) | `test` z page objectami i opcją `role`: klient zaczyna zalogowany, z pustym koszykiem |
-| [pages/](pages/) | page objecty: logowanie, koszyk, produkt, lista produktów |
+| [fixtures.ts](fixtures.ts) | `test` z page objectami i opcją `role`: klient zaczyna zalogowany, z pustym koszykiem; `cleanFavorites` czyści ulubione produktów testowych |
+| [pages/](pages/) | page objecty: logowanie, koszyk, produkt, lista produktów, strona główna, ulubione; harness serca |
 | [helpers.ts](helpers.ts) | dane z seeda i dodawanie do koszyka |
 | [start-server.mjs](start-server.mjs) | przygotowanie bazy testowej i serwera |
 

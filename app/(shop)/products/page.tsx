@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import { getCategories, getProducts, type ProductFilters } from '@/lib/products'
+import { getFavoriteIds } from '@/lib/favorites'
 import { ProductCard } from '@/components/products/ProductCard'
 import { FilterBar } from '@/components/products/FilterBar'
 import Link from 'next/link'
@@ -14,8 +15,9 @@ interface SearchParams {
 
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams
-  const [categories, result] = await Promise.all([
+  const [categories, favoriteIds, result] = await Promise.all([
     getCategories(),
+    getFavoriteIds(),
     getProducts({
       categorySlug: params.category,
       sort: (params.sort as ProductFilters['sort']) || 'newest',
@@ -54,7 +56,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {result.items.map(product => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard key={product.id} product={product} isFavorite={favoriteIds.includes(product.id)} />
           ))}
         </div>
       )}

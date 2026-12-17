@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { useEffect, useId } from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { FavoriteButton } from '@/components/products/FavoriteButton'
 import { useCart } from '@/hooks/useCart'
 import { formatPrice } from '@/lib/format'
 
@@ -20,9 +21,10 @@ interface Product {
 
 interface ProductCardProps {
   product: Product
+  isFavorite: boolean
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, isFavorite }: ProductCardProps) {
   const { addItem, loading, isReady, error, clearError } = useCart()
   const nameId = useId()
 
@@ -47,7 +49,8 @@ export function ProductCard({ product }: ProductCardProps) {
   }
 
   return (
-    <article aria-labelledby={nameId} className="group rounded-xl border border-gray-200 bg-white shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col">
+    <article aria-labelledby={nameId} className="group relative rounded-xl border border-gray-200 bg-white shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col">
+      <FavoriteButton productId={product.id} isFavorite={isFavorite} />
       <Link href={`/products/${product.slug}`} className="block">
         <div className="aspect-square overflow-hidden bg-gray-100">
           <Image
@@ -66,11 +69,9 @@ export function ProductCard({ product }: ProductCardProps) {
           <Badge variant="secondary" className="text-xs mb-1">
             {product.category.name}
           </Badge>
-          <Link href={`/products/${product.slug}`}>
-            <h3 id={nameId} className="font-semibold text-gray-900 hover:text-blue-600 transition-colors line-clamp-2">
-              {product.name}
-            </h3>
-          </Link>
+          <h3 id={nameId} className="font-semibold text-gray-900 hover:text-blue-600 transition-colors line-clamp-2">
+            <Link href={`/products/${product.slug}`}>{product.name}</Link>
+          </h3>
         </div>
 
         <p className="text-lg font-bold text-blue-600 mt-auto">
